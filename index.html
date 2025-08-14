@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Assinatura Digital</title>
+
+<!-- CSS do Signature Pad -->
+<link href="assinatura_jqueryjquery.signaturepad.css" rel="stylesheet"/>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;       /* Centraliza verticalmente */
+    justify-content: center;   /* Centraliza horizontalmente */
+  }
+  
+
+  .sigPad {
+    border: 1px solid #ccc;
+    padding: 20px;
+    width: 650px;
+    font-size: 1.2em;
+    background-color: white;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .sigWrapper {
+    border: 1px solid #aaa;
+    display: inline-block;
+    margin-top: 10px;
+  }
+
+  .pad {
+    background-color: #fff;
+    display: block;
+  }
+
+  .sigNav {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .sigNav li a {
+    text-decoration: none;
+    color: blue;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<form method="post" action="" class="sigPad">
+  <!--<label for="name">Digite seu nome</label>-->
+  <!--<input type="text" name="name" id="name" class="name"> -->
+  <h2>Assinatura Digital</h2>
+  <p class="typeItDesc">Revise sua assinatura!</p>
+  <p class="drawItDesc">Desenhe sua assinatura</p>
+  
+  <ul class="sigNav">
+    <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
+    <li class="drawIt"><a href="#draw-it">Draw It</a></li>
+    <li class="clearButton"><a href="#clear">Clear</a></li>
+  </ul>
+  
+  <div class="sig sigWrapper">
+    <div class="typed"></div>
+    <canvas class="pad" width="600" height="300"></canvas>
+    <input type="hidden" name="output" class="output">
+  </div>
+  
+  
+</form>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="assinatura_jquery\json2.min.js"></script>
+<script src="assinatura_jquery\jquery.signaturepad.min.js"></script>
+<script src="assinatura_jquery\jquery.signature_pad.min.js"></script>
+
+<script>
+$(function() {
+    // Dados de assinatura existente (regeneração)
+    var sig = [
+      {"lx":20,"ly":34,"mx":20,"my":34},
+      {"lx":21,"ly":33,"mx":20,"my":34},
+      {"lx":22,"ly":31,"mx":21,"my":33},
+      {"lx":23,"ly":30,"mx":22,"my":31},
+      {"lx":25,"ly":27,"mx":23,"my":30},
+      {"lx":27,"ly":25,"mx":25,"my":27},
+      {"lx":29,"ly":23,"mx":27,"my":25}
+    ];
+  (function($) {
+    $.fn.extend({
+        enableTouchSupport: function() {
+            this.each(function() {
+                const canvas = $(this).find('canvas')[0];
+                if (!canvas) return;
+
+                canvas.addEventListener("touchstart", function(e) {
+                    const touch = e.touches[0];
+                    const mouseEvent = new MouseEvent("mousedown", {
+                        clientX: touch.clientX,
+                        clientY: touch.clientY
+                    });
+                    canvas.dispatchEvent(mouseEvent);
+                    e.preventDefault();
+                }, false);
+
+                canvas.addEventListener("touchmove", function(e) {
+                    const touch = e.touches[0];
+                    const mouseEvent = new MouseEvent("mousemove", {
+                        clientX: touch.clientX,
+                        clientY: touch.clientY
+                    });
+                    canvas.dispatchEvent(mouseEvent);
+                    e.preventDefault();
+                }, false);
+
+                canvas.addEventListener("touchend", function(e) {
+                    const mouseEvent = new MouseEvent("mouseup", {});
+                    canvas.dispatchEvent(mouseEvent);
+                    e.preventDefault();
+                }, false);
+            });
+            return this;
+        }
+    });
+})(jQuery);
+
+    // Inicializa o signaturePad
+    var $sigPad = $('.sigPad').enableTouchSupport().signaturePad({
+       defaultAction: 'typeIt',
+      displayOnly: false,
+      drawOnly: false,
+      penWidth: 2,
+      penColour: '#145394',
+      defaultAction: 'typeIt',
+      displayOnly: false,
+      drawOnly: false,
+      canvas: 'canvas',
+      sig: '.sig',
+      sigNav: '.sigNav',
+      bgColour: '#ffffff',
+      penColour: '#145394',
+      penWidth: 2,
+      penCap: 'round',
+      lineColour: '#ccc',
+      lineWidth: 2,
+      lineMargin: 5,
+      lineTop: 35,
+      name: '.name',
+      typed: '.typed',
+      clear: '.clearButton',
+      typeIt: '.typeIt a',
+      drawIt: '.drawIt a',
+      typeItDesc: '.typeItDesc',
+      drawItDesc: '.drawItDesc',
+      output: '.output',
+      currentClass: 'current',
+      validateFields: true,
+      errorClass: 'error',
+      errorMessage: 'Por favor digite seu nome',
+      errorMessageDraw: 'Por favor assine o documento',
+
+      // Callbacks
+      onBeforeValidate: function () {
+        console.log("Antes da validação do formulário");
+      },
+      onFormError: function (errors) {
+        console.log("Erro no formulário:", errors);
+      },
+      onDraw: function () {
+        console.log("Usuário desenhou algo");
+      },
+      onDrawEnd: function () {
+        console.log("Usuário terminou de desenhar");
+      }
+    });
+
+    // Regenera a assinatura existente (modo somente leitura)
+   $sigPad.signaturePad().regenerate(sig);
+});
+</script>
+
+</body>
+</html>
+
